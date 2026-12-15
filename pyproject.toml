@@ -1,0 +1,24 @@
+[project]
+name = "bat-mcp-demo"
+version = "0.1.0"
+description = "Offers biodiversity analyses to an AI agent by reading their RO-Crate files. Prepares requests, never sends them."
+requires-python = ">=3.12"
+dependencies = ["mcp>=2.3,<3", "shapely>=2.0"]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff", "mypy"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.mypy]
+strict = true
+files = ["bat_mcp"]
+
+[[tool.mypy.overrides]]
+module = "shapely.*"
+ignore_missing_imports = true
