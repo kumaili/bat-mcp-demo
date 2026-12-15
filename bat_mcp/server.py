@@ -14,7 +14,8 @@ from bat_mcp.crate import Analysis, Input, load_all
 from bat_mcp.request import InputError, prepare
 
 DATA = Path(__file__).resolve().parent.parent / "data"
-JSON_TYPES = {"Text": "string", "Integer": "integer", "Boolean": "boolean"}
+# Any other kind is offered as text, and reported as not checked.
+JSON_TYPES = {"Integer": "integer", "Boolean": "boolean"}
 NO_DESCRIPTION = (
     "The file does not describe this input. Ask the person what to enter. Do not guess."
 )
@@ -59,7 +60,7 @@ def _tool(name: str, analysis: Analysis) -> types.Tool:
 
 def _property(item: Input) -> dict[str, str]:
     return {
-        "type": JSON_TYPES[item.kind],
+        "type": JSON_TYPES.get(item.kind, "string"),
         "description": item.description or NO_DESCRIPTION,
     }
 

@@ -44,7 +44,9 @@ def prepare(analysis: Analysis, values: dict[str, Any]) -> dict[str, Any]:
         "not_checked": {
             i.name: i.description or "The file does not describe this input."
             for i in analysis.inputs
-            if i.name in values and i.kind == "Text" and not _is_area(i)
+            if i.name in values
+            and i.kind not in ("Integer", "Boolean")
+            and not _is_area(i)
         },
         "fields": {
             "dry_run": "true",

@@ -78,3 +78,22 @@ def test_a_bad_call_comes_back_as_an_error_the_agent_can_read(folder: Path) -> N
 def test_an_unknown_tool_comes_back_as_an_error(folder: Path) -> None:
     result = call(folder, "prepare_nothing", {})
     assert result.is_error
+
+
+def test_a_new_file_with_an_unfamiliar_kind_of_input_still_becomes_a_tool(
+    folder: Path,
+) -> None:
+    text = (folder / "moss-survey" / "ro-crate-metadata.json").read_text()
+    new = folder / "fern-survey" / "ro-crate-metadata.json"
+    new.parent.mkdir()
+    new.write_text(text.replace('"Integer"', '"Float"'))
+    assert [t.name for t in tools(folder)] == [
+        "prepare_fern_survey",
+        "prepare_moss_survey",
+    ]
+    result = call(
+        folder,
+        "prepare_fern_survey",
+        {"area_wkt": JENA, "year": "2024.5", "habitat": "wall"},
+    )
+    assert "year" in result.structured_content["not_checked"]

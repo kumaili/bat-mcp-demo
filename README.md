@@ -26,7 +26,7 @@ To use it from an AI agent, register this command as an MCP server: `uv run --di
 | `bat_mcp/server.py` | Offers each analysis to the agent as one tool |
 | `bat_mcp/fetch.py` | Downloads the real files, at one fixed version |
 
-Nothing about a particular analysis is written into the code. A new file in the folder becomes a new tool.
+A new file in the folder becomes a new tool, without any new code. Only `fetch.py` names the six analyses, because it has to know what to download.
 
 ## What I learnt by trying it
 
