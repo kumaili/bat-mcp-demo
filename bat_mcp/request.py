@@ -29,6 +29,12 @@ def prepare(analysis: Analysis, values: dict[str, Any]) -> dict[str, Any]:
             problem = "missing" if item.required else None
         if problem:
             problems.append(f"{item.name}: {problem}")
+    if (
+        not problems
+        and {"min_year", "max_year"} <= values.keys()
+        and values["min_year"] > values["max_year"]
+    ):
+        problems.append("min_year: later than max_year")
     if problems:
         raise InputError("\n".join(problems))
     return {

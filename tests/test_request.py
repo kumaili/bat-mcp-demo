@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from bat_mcp.crate import Analysis, load_all
+from bat_mcp.crate import Analysis, Input, load_all
 from bat_mcp.request import InputError, prepare
 
 JENA = "POLYGON ((11.5 50.9, 11.7 50.9, 11.7 51.0, 11.5 51.0, 11.5 50.9))"
@@ -72,3 +72,22 @@ def test_swapped_coordinates_are_caught(moss: Analysis) -> None:
 def test_all_problems_are_reported_together(moss: Analysis) -> None:
     text = problems(moss, year="x", area_wkt="y")
     assert "year:" in text and "area_wkt:" in text
+
+
+def birds() -> Analysis:
+    years = tuple(
+        Input(name=n, kind="Integer", description=None, required=True)
+        for n in ("min_year", "max_year")
+    )
+    return Analysis(
+        name="birds", title="Birds", description="Counts birds.", inputs=years
+    )
+
+
+def test_years_the_wrong_way_round_are_refused() -> None:
+    with pytest.raises(InputError, match="min_year: later than max_year"):
+        prepare(birds(), {"min_year": 2025, "max_year": 2015})
+
+
+def test_a_single_year_is_allowed() -> None:
+    assert prepare(birds(), {"min_year": 2020, "max_year": 2020})["sent"] is False
